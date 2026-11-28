@@ -262,13 +262,16 @@ const Deezer = (() => {
       return hit ? artistOf(hit) : null;
     },
     get: async (id) => artistOf(await call(`/artist/${id}`)),
-    // The artists who share one of an artist's best-known tracks, with that track: [{ id, name, track }].
+    // The artists who share one of an artist's best-known tracks, with that track: [{ id, name, track }],
+    // in the order of the top (the most played first), each with its most played song with the artist.
     async partners(artist) {
       const out = new Map();
+      // A duo's own members are not its feats: « Angus » and « Julia Stone » for « Angus & Julia Stone ».
+      const own = (p) => sameArtist(p, artist) || inGroup(p, artist);
       for (const d of await topOf(artist.id)) {
         // One artist at a time: « Booba & Kaaris » is offered as Kaaris.
         for (const p of namesOf(d)) {
-          if (pieces(p.name).length < 2 && !sameArtist(p, artist) && !out.has(Scoring.norm(p.name))) out.set(Scoring.norm(p.name), { id: p.id, name: p.name, track: proofOf(d) });
+          if (pieces(p.name).length < 2 && !own(p) && !out.has(Scoring.norm(p.name))) out.set(Scoring.norm(p.name), { id: p.id, name: p.name, track: proofOf(d) });
         }
       }
       return [...out.values()];
@@ -317,6 +320,12 @@ const Deezer = (() => {
     return out;
   }
 
+  // One of the artists of a group named after them: « Julia Stone » in « Angus & Julia Stone ». Not a feat.
+  function inGroup(part, whole) {
+    const members = pieces(whole.name);
+    return members.length > 1 && members.some((m) => sameArtist({ name: m }, part));
+  }
+
   // The same artist: the same Deezer id, or the same name give or take a typo (Deezer has a few artists twice).
   function sameArtist(x, y) {
     if (x.id && y.id && String(x.id) === String(y.id)) return true;
@@ -331,7 +340,8 @@ const Deezer = (() => {
     artists: namesOf(d).filter((n) => !n.part).map((n) => n.name),
     preview: d.preview || '',
     cover: d.album?.cover_medium || d.album?.cover_big || '',
+    rank: d.rank || 0, // Deezer's popularity of the song: the higher, the more played
   });
 
-  return { resolve, refresh, player, profile, album: albumCatalog, artist: artistCatalog, sameArtist };
+  return { resolve, refresh, player, profile, album: albumCatalog, artist: artistCatalog, sameArtist, inGroup };
 })();

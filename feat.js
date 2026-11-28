@@ -250,6 +250,9 @@ const Feats = (() => {
       const artist = choice.id ? choice : (await Deezer.artist.find(choice.name).catch(() => null)) || { id: null, name: choice.name.trim(), picture: '' };
       if (g !== game || g.over) return;
       if (Deezer.sameArtist(artist, from)) { status('C’est le même artiste !', true); return; }
+      // A duo and one of its members: « Julia Stone » after « Angus & Julia Stone », or the other way round.
+      const group = Deezer.inGroup(artist, from) ? [artist, from] : Deezer.inGroup(from, artist) ? [from, artist] : null;
+      if (group) { status(`${group[0].name} est dans ${group[1].name}, ce n’est pas un feat.`, true); return; }
       if (g.chain.some((l) => Deezer.sameArtist(l.artist, artist))) { status(`${artist.name} est déjà dans la chaîne.`, true); return; }
       const track = await Deezer.artist.collab(from, artist).catch(() => null);
       if (g !== game || g.over) return;
@@ -367,6 +370,7 @@ const Feats = (() => {
       el('span', { textContent: `${game.chain[i].artist.name} → ${l.artist.name} · ${l.track.title}` }),
       el('strong', { textContent: String(i + 1) }),
     ])));
+    $('#ft-chain-title').classList.toggle('hidden', !n);
     missed(game);
     $('#ft-share-feedback').textContent = '';
     $('#ft-again').classList.toggle('hidden', !picked);
@@ -375,15 +379,35 @@ const Feats = (() => {
     Stats.track('feat-finie', { feats: n >= 10 ? '10+' : n >= 5 ? '5-9' : n >= 2 ? '2-4' : String(n), fin: why === 'time' ? 'temps' : 'arret', defi: c ? 'oui' : 'non' });
   }
 
-  // A few feats the last artist had, that the chain did not use: what could have been said.
+  // What could have been said: the feats of the last artist that the chain did not use, the most played song
+  // first. The first ones are shown, the others on a tap.
+  const MISSED_SHOWN = 8;
   async function missed(g) {
     const last = g.chain.at(-1).artist;
-    $('#ft-end-missed').textContent = '';
+    $('#ft-end-missed').classList.add('hidden');
+    $('#ft-missed-list').replaceChildren();
+    $('#ft-missed-more').classList.add('hidden');
     if (!last.id) return;
     const partners = await Deezer.artist.partners(last).catch(() => []);
     if (g !== game) return;
-    const free = shuffle(partners.filter((p) => !g.chain.some((l) => Deezer.sameArtist(l.artist, p)))).slice(0, 3);
-    if (free.length) $('#ft-end-missed').textContent = `Avec ${last.name}, il y avait aussi : ${free.map((p) => p.name).join(', ')}.`;
+    const free = partners.filter((p) => !g.chain.some((l) => Deezer.sameArtist(l.artist, p))).sort((a, b) => b.track.rank - a.track.rank);
+    if (!free.length) return;
+    const row = (p, i) => el('li', { style: `--i: ${i}` }, [
+      p.track.cover ? el('img', { src: p.track.cover, alt: '', loading: 'lazy' }) : el('span'),
+      el('span', {}, [el('b', { textContent: p.name }), ` · ${p.track.title}`]),
+    ]);
+    $('#ft-missed-title').textContent = `Avec ${last.name}, tu aurais pu dire :`;
+    $('#ft-missed-list').replaceChildren(...free.slice(0, MISSED_SHOWN).map(row));
+    const rest = free.slice(MISSED_SHOWN);
+    if (rest.length) {
+      $('#ft-missed-more').textContent = `Voir les ${rest.length} autre${rest.length > 1 ? 's' : ''}`;
+      $('#ft-missed-more').classList.remove('hidden');
+      $('#ft-missed-more').onclick = () => {
+        $('#ft-missed-list').append(...rest.map(row));
+        $('#ft-missed-more').classList.add('hidden');
+      };
+    }
+    $('#ft-end-missed').classList.remove('hidden');
   }
 
   const squares = (n) => (n ? '🟧'.repeat(Math.min(n, 30)) + (n > 30 ? ` +${n - 30}` : '') : '⬛');

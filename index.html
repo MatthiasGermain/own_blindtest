@@ -462,7 +462,18 @@
   .ft-chain li:first-child { animation: rise .45s var(--ease-out) both; }
   .ft-chain .status { margin: 0; font-size: 11px; }
   .ft-leave { display: flex; justify-content: center; gap: 24px; }
-  #ft-end-missed { margin-top: 14px; }
+  /* The end screen: what could have been said, the most played songs first. */
+  .ft-missed { margin-top: 28px; }
+  .ft-missed-title { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  #ft-missed-list { margin: 8px 0 0; max-height: none; overflow: visible; padding-right: 0; }
+  #ft-missed-list li { grid-template-columns: 40px 1fr; }
+  #ft-missed-list li:first-child { border-top: 1px solid var(--line); }
+  #ft-missed-list b { font-weight: 500; color: var(--text); }
+  #ft-missed-more { margin-top: 12px; }
+  #ft-chain-title { margin-top: 28px; }
+  #ft-end-chain { margin-top: 8px; }
+  #ft-end-chain li:first-child { border-top: 1px solid var(--line); }
+  @media (min-width: 1024px) { #ft-chain-title { margin-top: 0; } }
   #cv-end .big { font-size: clamp(64px, 16vw, 96px); letter-spacing: -0.03em; }
 
   @media (min-width: 1024px) {
@@ -1042,15 +1053,22 @@
           <p class="status" id="ft-end-detail"></p>
           <p id="ft-end-verdict" class="verdict hidden"></p>
           <p class="squares" id="ft-end-grid"></p>
-          <p class="status" id="ft-end-missed"></p>
           <div class="actions">
             <button id="ft-share" type="button">Partager et défier</button>
             <button id="ft-again" class="ghost" type="button">Rejouer</button>
             <button id="ft-settings" class="ghost" type="button">Changer de musique</button>
           </div>
           <p class="status" id="ft-share-feedback"></p>
+          <div id="ft-end-missed" class="ft-missed hidden">
+            <p class="ft-missed-title" id="ft-missed-title"></p>
+            <ol class="recap" id="ft-missed-list"></ol>
+            <button id="ft-missed-more" class="ghost hidden" type="button"></button>
+          </div>
         </div>
-        <ol class="recap" id="ft-end-chain"></ol>
+        <div id="ft-end-side">
+          <p class="ft-missed-title" id="ft-chain-title">Ta chaîne</p>
+          <ol class="recap" id="ft-end-chain"></ol>
+        </div>
       </div>
     </div>
   </section>
@@ -1165,17 +1183,17 @@
   </footer>
 </main>
 <!-- Change ?v= on each release: a fresh page then never runs scripts kept in the browser cache. -->
-<script src="config.js?v=42"></script>
-<script src="util.js?v=42"></script>
-<script src="stats.js?v=42"></script>
-<script src="scoring.js?v=42"></script>
-<script src="challenge.js?v=42"></script>
-<script src="history.js?v=42"></script>
-<script src="deezer.js?v=42"></script>
-<script src="spotify.js?v=42"></script>
-<script src="room.js?v=42"></script>
-<script src="cover.js?v=42"></script>
-<script src="feat.js?v=42"></script>
-<script src="app.js?v=42"></script>
+<script src="config.js?v=45"></script>
+<script src="util.js?v=45"></script>
+<script src="stats.js?v=45"></script>
+<script src="scoring.js?v=45"></script>
+<script src="challenge.js?v=45"></script>
+<script src="history.js?v=45"></script>
+<script src="deezer.js?v=45"></script>
+<script src="spotify.js?v=45"></script>
+<script src="room.js?v=45"></script>
+<script src="cover.js?v=45"></script>
+<script src="feat.js?v=45"></script>
+<script src="app.js?v=45"></script>
 </body>
 </html>
